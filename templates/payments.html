@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h1 class="page-title">Payments</h1>
+
+<div class="card">
+    <h2>Record Payment</h2>
+    <form action="/payments/add" method="POST" class="form-grid">
+        <select name="booking_id" required>
+            <option value="">-- Select Booking --</option>
+            {% for b in bookings %}
+                {% if b.status == 'Active' %}
+                    <option value="{{ b.booking_id }}">
+                        #{{ b.booking_id }} — {{ b.customer_name }} | {{ b.vehicle }} | ₹{{ "%.0f"|format(b.total_amount) }}
+                    </option>
+                {% endif %}
+            {% endfor %}
+        </select>
+        <input type="number" name="amount" placeholder="Amount (₹)" required step="0.01">
+        <select name="method" required>
+            <option value="">-- Payment Method --</option>
+            <option>Cash</option>
+            <option>Card</option>
+            <option>UPI</option>
+        </select>
+        <button type="submit" class="btn btn-primary">Record Payment</button>
+    </form>
+</div>
+
+<div class="card">
+    <h2>Payment History</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th><th>Booking #</th><th>Customer</th>
+                <th>Amount</th><th>Method</th><th>Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in payments %}
+            <tr>
+                <td>{{ p.payment_id }}</td>
+                <td>#{{ p.booking_id }}</td>
+                <td>{{ p.customer_name }}</td>
+                <td>₹{{ "%.0f"|format(p.amount) }}</td>
+                <td>{{ p.method }}</td>
+                <td>{{ p.payment_date }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" style="text-align:center;">No payments recorded.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

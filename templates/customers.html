@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h1 class="page-title">Customers</h1>
+
+<div class="card">
+    <h2>Add Customer</h2>
+    <form action="/customers/add" method="POST" class="form-grid">
+        <input type="text"  name="name"       placeholder="Full Name"      required>
+        <input type="email" name="email"      placeholder="Email"          required>
+        <input type="text"  name="phone"      placeholder="Phone Number"   required>
+        <input type="text"  name="license_no" placeholder="License Number" required>
+        <button type="submit" class="btn btn-primary">Add Customer</button>
+    </form>
+</div>
+
+<div class="card">
+    <h2>All Customers</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th><th>Name</th><th>Email</th>
+                <th>Phone</th><th>License No</th><th>Joined</th><th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for c in customers %}
+            <tr>
+                <td>{{ c.customer_id }}</td>
+                <td>{{ c.name }}</td>
+                <td>{{ c.email }}</td>
+                <td>{{ c.phone }}</td>
+                <td>{{ c.license_no }}</td>
+                <td>{{ c.created_at }}</td>
+                <td>
+                    <a href="/customers/delete/{{ c.customer_id }}" class="btn btn-sm btn-red"
+                       onclick="return confirm('Delete this customer?')">Delete</a>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7" style="text-align:center;">No customers found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

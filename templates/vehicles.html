@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h1 class="page-title">Vehicles</h1>
+
+<!-- Add Vehicle Form -->
+<div class="card">
+    <h2>Add New Vehicle</h2>
+    <form action="/vehicles/add" method="POST" class="form-grid">
+        <input type="text"   name="make"        placeholder="Make (e.g. Maruti)"   required>
+        <input type="text"   name="model"       placeholder="Model (e.g. Swift)"   required>
+        <input type="number" name="year"        placeholder="Year"                 required min="2000" max="2030">
+        <select name="type" required>
+            <option value="">-- Type --</option>
+            <option>Car</option>
+            <option>Bike</option>
+            <option>SUV</option>
+            <option>Van</option>
+            <option>Truck</option>
+        </select>
+        <input type="number" name="rate_per_day" placeholder="Rate per Day (₹)"   required step="0.01">
+        <button type="submit" class="btn btn-primary">Add Vehicle</button>
+    </form>
+</div>
+
+<!-- Vehicle Table -->
+<div class="card">
+    <h2>All Vehicles</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th><th>Make</th><th>Model</th><th>Year</th>
+                <th>Type</th><th>Rate/Day</th><th>Status</th><th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for v in vehicles %}
+            <tr>
+                <td>{{ v.vehicle_id }}</td>
+                <td>{{ v.make }}</td>
+                <td>{{ v.model }}</td>
+                <td>{{ v.year }}</td>
+                <td>{{ v.type }}</td>
+                <td>₹{{ v.rate_per_day }}</td>
+                <td><span class="badge badge-{{ v.status|lower }}">{{ v.status }}</span></td>
+                <td>
+                    {% if v.status != 'Available' %}
+                        <a href="/vehicles/status/{{ v.vehicle_id }}/Available" class="btn btn-sm btn-green">Set Available</a>
+                    {% endif %}
+                    {% if v.status != 'Maintenance' %}
+                        <a href="/vehicles/status/{{ v.vehicle_id }}/Maintenance" class="btn btn-sm btn-orange">Maintenance</a>
+                    {% endif %}
+                    <a href="/vehicles/delete/{{ v.vehicle_id }}" class="btn btn-sm btn-red"
+                       onclick="return confirm('Delete this vehicle?')">Delete</a>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="8" style="text-align:center;">No vehicles found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

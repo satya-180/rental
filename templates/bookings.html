@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h1 class="page-title">Bookings</h1>
+
+<div class="card">
+    <h2>Create Booking</h2>
+    <form action="/bookings/add" method="POST" class="form-grid">
+        <select name="customer_id" required>
+            <option value="">-- Select Customer --</option>
+            {% for c in customers %}
+                <option value="{{ c.customer_id }}">{{ c.name }} ({{ c.license_no }})</option>
+            {% endfor %}
+        </select>
+        <select name="vehicle_id" required>
+            <option value="">-- Select Vehicle --</option>
+            {% for v in vehicles %}
+                <option value="{{ v.vehicle_id }}">{{ v.make }} {{ v.model }} — ₹{{ v.rate_per_day }}/day</option>
+            {% endfor %}
+        </select>
+        <input type="date" name="start_date" required>
+        <input type="date" name="end_date"   required>
+        <button type="submit" class="btn btn-primary">Create Booking</button>
+    </form>
+    {% if not vehicles %}
+        <p class="text-warning">No available vehicles right now.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>All Bookings</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th><th>Customer</th><th>Vehicle</th>
+                <th>From</th><th>To</th><th>Amount</th><th>Status</th><th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for b in bookings %}
+            <tr>
+                <td>{{ b.booking_id }}</td>
+                <td>{{ b.customer_name }}</td>
+                <td>{{ b.vehicle }}</td>
+                <td>{{ b.start_date }}</td>
+                <td>{{ b.end_date }}</td>
+                <td>₹{{ "%.0f"|format(b.total_amount) }}</td>
+                <td><span class="badge badge-{{ b.status|lower }}">{{ b.status }}</span></td>
+                <td>
+                    {% if b.status == 'Active' %}
+                        <a href="/bookings/complete/{{ b.booking_id }}" class="btn btn-sm btn-green">Complete</a>
+                        <a href="/bookings/cancel/{{ b.booking_id }}"   class="btn btn-sm btn-red"
+                           onclick="return confirm('Cancel this booking?')">Cancel</a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="8" style="text-align:center;">No bookings found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}
